@@ -25,12 +25,13 @@ class CreateTaskRequest extends FormRequest
     {
         return [
             'title' => ['required','string','max:255'],
-            'status'=> ['in:pending,done']
+            'status'=> ['in:pending,done'],
+            'due_date' =>['nullable','date']
         ];
     }
 
     protected function prepareForValidation(){
-        $id =Task::query()->latest()->first()->id + 1;
+        $id =Task::max('id')+1;
         $this->merge([
             'title' => $id . '-' . $this->input('title'),
         ]);
