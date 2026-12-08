@@ -35,7 +35,7 @@ class CreateTaskRequest extends FormRequest
             'title' => $id . '-' . $this->input('title'),
         ]);
 
-        if(! $this->filled('stauts')){
+        if(! $this->filled('status')){
             $this->merge([
                 'status' => 'pending',
             ]);
