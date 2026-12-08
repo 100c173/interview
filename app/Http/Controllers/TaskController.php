@@ -16,4 +16,9 @@ class TaskController extends Controller
         $task = $this->service->store($data);
         return response($task)  ; 
     }
+
+    public function getTaskByStatus(Request $request){
+        $tasks = $this->service->filterTask($request->input('status'));
+        return $tasks; 
+    }
 }

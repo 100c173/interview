@@ -10,3 +10,4 @@ Route::get('/user', function (Request $request) {
 
 
 Route::post('/tasks',[TaskController::class,'storeTask']);
+Route::get('/tasks',[TaskController::class,'getTaskByStatus']);
