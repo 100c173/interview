@@ -12,6 +12,7 @@ class TaskService
         return Task::create([
             'title' => $data['title'],
             'status' => $data['status'],
+            'due_date' => $data['due_date'],
         ]);
     }
 
