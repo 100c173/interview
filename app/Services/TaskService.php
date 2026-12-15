@@ -20,12 +20,14 @@ class TaskService
     public function update(array $data,Task $task)
     {
          $task->update($data);
-        return $task->fresh();
+         $task->fresh();
     }
 
     public function filterTask($status): Collection
     {
-        return Task::where('status', $status)->get();
+        return Task::where('user_id',auth()->id())
+            ->where('status', $status)
+            ->get();
     }
 
     public function getTask($task){

@@ -79,15 +79,15 @@ class TaskTest extends TestCase
         $this->assertDatabaseCount('tasks', 0);
     }
 
-    public function test_owner_can_update_own_task(): void
+    public function test_user_cannot_edit_another_user_task(): void
     {
-        $user1 = User::factory()->create();
-        $user2 = User::factory()->create();
+        $owner = User::factory()->create();
+        $intruder = User::factory()->create();
 
-        Sanctum::actingAs($user1);
-        Sanctum::actingAs($user2);
+      
+        Sanctum::actingAs($intruder);
 
-        $task = Task::factory()->for($user1)->create(['title' => 'Original task']);
+        $task = Task::factory()->for($owner)->create(['title' => 'Original task']);
 
         $response = $this->putJson("/api/tasks/{$task->id}", [
             'title' => 'update task',
@@ -103,6 +103,27 @@ class TaskTest extends TestCase
         ]); //200
     }
 
+    public function test_owner_can_update_own_task():void{
+        $me = User::factory()->create();
+        $task  = Task::factory()->for($me)->create(['title' => 'my task']);
+
+
+        Sanctum::actingAs($me);
+
+        $response = $this->putJson("/api/tasks/{$task->id}",[
+            'title'  => 'edit my task',
+            'status' => 'done'
+        ]);
+
+        $response->assertOk(); //200
+
+        $this->assertDatabaseHas('tasks',[
+            'id'   => $task->id,
+            'title'=>'edit my task',
+            'status' => 'done'
+        ]);
+    }
+
     public function test_guest_cannot_list_tasks(): void
     {
         $response = $this->getJson('/api/tasks');
@@ -115,7 +136,7 @@ class TaskTest extends TestCase
         //Arrange
         $user1 = User::factory()->create();
         $user2 = User::factory()->create();
-        
+
         Sanctum::actingAs($user1);
         Sanctum::actingAs($user2);
 
@@ -128,6 +149,21 @@ class TaskTest extends TestCase
         //Assert
         $response->assertForbidden(); //403
 
+
+    }
+
+
+    public function test_list_returns_only_my_tasks():void{
+        $me = User::factory()->create();
+        $other = User::factory()->create();
+
+        Task::factory()->for($me)->create(['title'=>'my task','status'=>'done']);
+        Task::factory()->for($other)->create(['title'=>'other task','status'=>'done']);
+
+        Sanctum::actingAs($me);
+
+        $response = $this->getJson('/api/tasks?status=done');
+        $response->assertOk()->assertJsonCount(1);
 
     }
 
