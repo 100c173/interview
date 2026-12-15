@@ -134,14 +134,14 @@ class TaskTest extends TestCase
     public function test_user_sees_only_own_tasks():void{
         
         //Arrange
-        $user1 = User::factory()->create();
-        $user2 = User::factory()->create();
-
-        Sanctum::actingAs($user1);
-        Sanctum::actingAs($user2);
+        $owner = User::factory()->create();
+        $intruder = User::factory()->create();
 
 
-        $task1 = Task::factory()->for($user1)->create(['title'=>'task1 for user 1']);
+        Sanctum::actingAs($intruder);
+
+
+        $task1 = Task::factory()->for($owner)->create(['title'=>'task1 for user 1']);
 
         //Act
         $response = $this->getJson("/api/tasks/{$task1->id}");
@@ -154,6 +154,7 @@ class TaskTest extends TestCase
 
 
     public function test_list_returns_only_my_tasks():void{
+
         $me = User::factory()->create();
         $other = User::factory()->create();
 
