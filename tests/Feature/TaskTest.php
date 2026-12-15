@@ -69,36 +69,68 @@ class TaskTest extends TestCase
 
         //2- Act
         $response = $this->postJson('/api/tasks', [
-            'title'  => 'task completed',
+            'title' => 'task completed',
             'user_id' => $user->id,
             'status' => 'invalid-status'
         ]);
 
         //3- Assert
-        $response->assertUnprocessable()->assertJsonValidationErrorFor('status')->assertJsonMissingValidationErrors(['title']); 
-        $this->assertDatabaseCount('tasks',0);
+        $response->assertUnprocessable()->assertJsonValidationErrorFor('status')->assertJsonMissingValidationErrors(['title']);
+        $this->assertDatabaseCount('tasks', 0);
     }
 
-    public function test_owner_can_update_own_task(): void {
+    public function test_owner_can_update_own_task(): void
+    {
         $user1 = User::factory()->create();
         $user2 = User::factory()->create();
 
         Sanctum::actingAs($user1);
         Sanctum::actingAs($user2);
 
-        $task = Task::factory()->for($user1)->create();
+        $task = Task::factory()->for($user1)->create(['title' => 'Original task']);
 
-        $response = $this->putJson("/api/tasks/{$task->id}",[
-            'title'  => 'update task',
-            'status' => 'done',
-        ])->assertForbidden();
-       
-        $this->assertDatabaseHas('tasks',[
-            'id' => $task->id,
-            'title'  => 'update task',
+        $response = $this->putJson("/api/tasks/{$task->id}", [
+            'title' => 'update task',
             'status' => 'done',
         ]);
+
+        $response->assertForbidden(); //403
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'title' => 'Original task',
+            'status' => 'done',
+        ]); //200
     }
-    
+
+    public function test_guest_cannot_list_tasks(): void
+    {
+        $response = $this->getJson('/api/tasks');
+        $response->assertUnauthorized();
+
+    }
+
+    public function test_user_sees_only_own_tasks():void{
+        
+        //Arrange
+        $user1 = User::factory()->create();
+        $user2 = User::factory()->create();
+        
+        Sanctum::actingAs($user1);
+        Sanctum::actingAs($user2);
+
+
+        $task1 = Task::factory()->for($user1)->create(['title'=>'task1 for user 1']);
+
+        //Act
+        $response = $this->getJson("/api/tasks/{$task1->id}");
+
+        //Assert
+        $response->assertForbidden(); //403
+
+
+    }
+
+
 
 }

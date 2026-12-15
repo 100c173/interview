@@ -10,23 +10,36 @@ use Illuminate\Http\Request;
 
 class TaskController extends Controller
 {
-    public function __construct(private TaskService $service ){}
-    
-    public function storeTask(CreateTaskRequest $request){
+    public function __construct(private TaskService $service)
+    {
+    }
+
+    public function storeTask(CreateTaskRequest $request)
+    {
         $data = $request->validated();
         $task = $this->service->store($data);
-        return response()->json($task, 201)  ; 
+        return response()->json($task, 201);
     }
 
-    public function updateTask(UpdateTaskRequest $request , Task $task){
-        
+    public function updateTask(UpdateTaskRequest $request, Task $task)
+    {
+
         $data = $request->validated();
-    
-        return $this->service->update($data,$task);
+
+        return $this->service->update($data, $task);
     }
 
-    public function getTaskByStatus(Request $request){
+    public function getTaskByStatus(Request $request)
+    {
         $tasks = $this->service->filterTask($request->input('status'));
-        return $tasks; 
+        return $tasks;
     }
+
+    public function getTask(Task $task)
+    {
+        $task = $this->service->getTask($task);
+        return $task;
+    }
+
+
 }

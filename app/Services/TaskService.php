@@ -28,4 +28,12 @@ class TaskService
         return Task::where('status', $status)->get();
     }
 
+    public function getTask($task){
+        if($task->user_id != auth()->id()){
+            abort(403);
+        }
+
+        return $task;
+    }
+
 }

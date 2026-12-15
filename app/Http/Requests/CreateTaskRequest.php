@@ -26,7 +26,6 @@ class CreateTaskRequest extends FormRequest
         return [
             'title'    => ['required','string','max:255'],
             'status'   => ['in:pending,done'],
-            'user_id'  => ['required'],
             'due_date' =>['nullable','date']
         ];
     }
@@ -43,4 +42,6 @@ class CreateTaskRequest extends FormRequest
             ]);
         }
     }
+
+
 }
