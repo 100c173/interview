@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('tasks', function (Blueprint $table) {
             $table->id();
             $table->string('title')->nullable();
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->enum('status',['pending','done'])->default('pending');
             $table->date('due_date')->nullable();
             $table->timestamps();

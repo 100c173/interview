@@ -10,10 +10,17 @@ class TaskService
     public function store($data)
     {
         return Task::create([
-            'title' => $data['title'],
-            'status' => $data['status'],
+            'title'    => $data['title'],
+            'status'   => $data['status'],
+            'user_id'  => auth()->id(),
             'due_date' => $data['due_date'] ?? null,
         ]);
+    }
+
+    public function update(array $data,Task $task)
+    {
+         $task->update($data);
+        return $task->fresh();
     }
 
     public function filterTask($status): Collection

@@ -24,17 +24,18 @@ class CreateTaskRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['required','string','max:255'],
-            'status'=> ['in:pending,done'],
+            'title'    => ['required','string','max:255'],
+            'status'   => ['in:pending,done'],
+            'user_id'  => ['required'],
             'due_date' =>['nullable','date']
         ];
     }
 
     protected function prepareForValidation(){
-        $id =Task::max('id')+1;
+       /* $id =Task::max('id')+1;
         $this->merge([
             'title' => $id . '-' . $this->input('title'),
-        ]);
+        ]);*/
 
         if(! $this->filled('status')){
             $this->merge([

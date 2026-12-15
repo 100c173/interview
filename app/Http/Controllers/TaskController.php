@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CreateTaskRequest;
+use App\Http\Requests\UpdateTaskRequest;
 use App\Models\Task;
 use App\Services\TaskService;
 use Illuminate\Http\Request;
@@ -14,7 +15,14 @@ class TaskController extends Controller
     public function storeTask(CreateTaskRequest $request){
         $data = $request->validated();
         $task = $this->service->store($data);
-        return response($task)  ; 
+        return response()->json($task, 201)  ; 
+    }
+
+    public function updateTask(UpdateTaskRequest $request , Task $task){
+        
+        $data = $request->validated();
+    
+        return $this->service->update($data,$task);
     }
 
     public function getTaskByStatus(Request $request){
