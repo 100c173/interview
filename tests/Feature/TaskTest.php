@@ -84,7 +84,7 @@ class TaskTest extends TestCase
         $owner = User::factory()->create();
         $intruder = User::factory()->create();
 
-      
+
         Sanctum::actingAs($intruder);
 
         $task = Task::factory()->for($owner)->create(['title' => 'Original task']);
@@ -103,23 +103,24 @@ class TaskTest extends TestCase
         ]); //200
     }
 
-    public function test_owner_can_update_own_task():void{
+    public function test_owner_can_update_own_task(): void
+    {
         $me = User::factory()->create();
-        $task  = Task::factory()->for($me)->create(['title' => 'my task']);
+        $task = Task::factory()->for($me)->create(['title' => 'my task']);
 
 
         Sanctum::actingAs($me);
 
-        $response = $this->putJson("/api/tasks/{$task->id}",[
-            'title'  => 'edit my task',
+        $response = $this->putJson("/api/tasks/{$task->id}", [
+            'title' => 'edit my task',
             'status' => 'done'
         ]);
 
         $response->assertOk(); //200
 
-        $this->assertDatabaseHas('tasks',[
-            'id'   => $task->id,
-            'title'=>'edit my task',
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'title' => 'edit my task',
             'status' => 'done'
         ]);
     }
@@ -131,8 +132,9 @@ class TaskTest extends TestCase
 
     }
 
-    public function test_user_sees_only_own_tasks():void{
-        
+    public function test_user_cannot_view_another_users_task(): void
+    {
+
         //Arrange
         $owner = User::factory()->create();
         $intruder = User::factory()->create();
@@ -141,7 +143,7 @@ class TaskTest extends TestCase
         Sanctum::actingAs($intruder);
 
 
-        $task1 = Task::factory()->for($owner)->create(['title'=>'task1 for user 1']);
+        $task1 = Task::factory()->for($owner)->create(['title' => 'task1 for user 1']);
 
         //Act
         $response = $this->getJson("/api/tasks/{$task1->id}");
@@ -149,17 +151,29 @@ class TaskTest extends TestCase
         //Assert
         $response->assertForbidden(); //403
 
+    }
 
+    public function test_owner_can_view_own_task(): void
+    {
+        $owner = User::factory()->create();
+        $task = Task::factory()->for($owner)->create();
+
+        Sanctum::actingAs($owner);
+
+        $this->getJson("/api/tasks/{$task->id}")
+            ->assertOk()
+            ->assertJsonPath('id', $task->id);
     }
 
 
-    public function test_list_returns_only_my_tasks():void{
+    public function test_list_returns_only_my_tasks(): void
+    {
 
         $me = User::factory()->create();
         $other = User::factory()->create();
 
-        Task::factory()->for($me)->create(['title'=>'my task','status'=>'done']);
-        Task::factory()->for($other)->create(['title'=>'other task','status'=>'done']);
+        Task::factory()->for($me)->create(['title' => 'my task', 'status' => 'done']);
+        Task::factory()->for($other)->create(['title' => 'other task', 'status' => 'done']);
 
         Sanctum::actingAs($me);
 
