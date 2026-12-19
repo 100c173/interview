@@ -182,6 +182,35 @@ class TaskTest extends TestCase
 
     }
 
+    public function test_owner_can_delete_own_task():void{
+        $owner = User::factory()->create();
+        Sanctum::actingAs($owner);
+        $task = Task::factory()->for($owner)->create();
+
+        $response = $this->deleteJson("/api/tasks/{$task->id}");
+
+        $response->assertNoContent(); //204
+
+        $this->assertModelMissing($task);
+    }
+
+    public function test_user_cannot_delete_another_users_task(){
+        $owner =  User::factory()->create();
+        $intruder = User::factory()->create();
+
+        $task1 = Task::factory()->for($owner)->create();
+
+        Sanctum::actingAs($intruder);
+
+        $response = $this->deleteJson("/api/tasks/{$task1->id}");
+
+        $response->assertForbidden();
+
+        $this->assertModelExists($task1);
+
+
+    }
+
 
 
 }

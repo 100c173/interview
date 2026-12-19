@@ -11,5 +11,6 @@ Route::get('/user', function (Request $request) {
 
 Route::post('/tasks',[TaskController::class,'storeTask'])->middleware('auth:sanctum');
 Route::put('/tasks/{task}',[TaskController::class,'updateTask'])->middleware('auth:sanctum');
+Route::delete('/tasks/{task}',[TaskController::class,'deleteTask'])->middleware('auth:sanctum');
 Route::get('/tasks',[TaskController::class,'getTaskByStatus'])->middleware('auth:sanctum');
 Route::get('/tasks/{task}',[TaskController::class,'getTask'])->middleware('auth:sanctum');

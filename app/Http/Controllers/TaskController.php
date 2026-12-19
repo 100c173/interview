@@ -41,5 +41,10 @@ class TaskController extends Controller
         return $task;
     }
 
+    public function deleteTask(Task $task){
+        $this->service->delete($task);
+        return response(null,204);
+    }
+
 
 }
