@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateTaskRequest;
 use App\Models\Task;
 use App\Services\TaskService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class TaskController extends Controller
 {
@@ -37,13 +38,18 @@ class TaskController extends Controller
 
     public function getTask(Task $task)
     {
+        Gate::authorize('view',$task);
+
         $task = $this->service->getTask($task);
         return $task;
     }
 
-    public function deleteTask(Task $task){
+    public function deleteTask(Task $task)
+    {
+        Gate::authorize('delete', $task);
+
         $this->service->delete($task);
-        return response(null,204);
+        return response(null, 204);
     }
 
 

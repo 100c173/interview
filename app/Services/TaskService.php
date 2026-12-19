@@ -20,8 +20,8 @@ class TaskService
 
     public function update(array $data,Task $task)
     {
-         $task->update($data);
-         $task->fresh();
+        $task->update($data);
+        return $task->fresh();
     }
 
     public function filterTask($status): Collection
@@ -32,12 +32,10 @@ class TaskService
     }
 
     public function getTask($task){
-        Gate::authorize('view',$task);
         return $task;
     }
 
     public function delete($task){
-        Gate::authorize('delete',$task);
 
         $task->delete();
     }

@@ -116,7 +116,9 @@ class TaskTest extends TestCase
             'status' => 'done'
         ]);
 
-        $response->assertOk(); //200
+        $response->assertOk()
+                 ->assertJsonPath('title','edit my task')
+                 ->assertJsonPath('status','done');
 
         $this->assertDatabaseHas('tasks', [
             'id' => $task->id,
